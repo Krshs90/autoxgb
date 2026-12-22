@@ -6,6 +6,20 @@ import pandas as pd
 from autoxgb.assistant.suggestions import Suggestion, SuggestionsEngine
 
 
+def test_analyze_skips_numeric_and_bool_columns_named_with_time_or_date():
+    df = pd.DataFrame(
+        {
+            "lifetime_value": np.random.default_rng(0).random(50) * 1000,
+            "runtime_minutes": range(50),
+            "is_datetime": [True, False] * 25,
+            "created_at_date": pd.date_range("2024-01-01", periods=50, freq="D"),
+            "trade_date": [f"2024-01-{(i % 28) + 1:02d}" for i in range(50)],
+        }
+    )
+    temporal_ids = {s.id for s in SuggestionsEngine().analyze(df) if s.id.startswith("temporal_")}
+    assert temporal_ids == {"temporal_created_at_date", "temporal_trade_date"}
+
+
 def test_analyze_handles_integer_column_names():
     df = pd.DataFrame(np.arange(30.0).reshape(10, 3))
     suggestions = SuggestionsEngine().analyze(df)

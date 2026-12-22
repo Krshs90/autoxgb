@@ -167,6 +167,8 @@ class SuggestionsEngine:
     def _check_temporal_features(self, df: pd.DataFrame):
         """Check for date columns and suggest temporal features."""
         for col in df.columns:
+            if pd.api.types.is_numeric_dtype(df[col]) or pd.api.types.is_bool_dtype(df[col]):
+                continue
             if "date" in str(col).lower() or "time" in str(col).lower():
                 try:
                     # Try parsing as datetime
