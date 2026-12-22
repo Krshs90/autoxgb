@@ -11,6 +11,13 @@ def generator():
     return LLMNarrativeGenerator()
 
 
+@pytest.mark.parametrize("bad", ["clasification", "binary", "", None, 123])
+def test_performance_summary_rejects_unknown_task_type(generator, bad):
+    metrics = {"accuracy": 0.95, "precision": 0.9, "recall": 0.9, "f1_score": 0.9, "roc_auc": 0.97}
+    with pytest.raises(ValueError, match="task_type must be 'classification' or 'regression'"):
+        generator.generate_performance_summary(metrics, bad)
+
+
 def test_generator_initialization(generator):
     """Test generator initialization."""
     assert generator is not None

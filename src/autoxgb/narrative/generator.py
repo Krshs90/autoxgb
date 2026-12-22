@@ -54,8 +54,12 @@ class LLMNarrativeGenerator:
         """
         if task_type == "classification":
             return self._generate_classification_summary(metrics, model_name, context)
-        else:
+        elif task_type == "regression":
             return self._generate_regression_summary(metrics, model_name, context)
+        else:
+            raise ValueError(
+                f"task_type must be 'classification' or 'regression', got {task_type!r}"
+            )
 
     def _generate_classification_summary(
         self,
