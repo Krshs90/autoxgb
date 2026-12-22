@@ -181,11 +181,7 @@ class AutoTemporalFeatures:
             self.detected_period_ = default_periods.get(self._frequency_alias, 7)
 
         # Use specified period if provided
-        period = (
-            self.seasonal_period
-            if self.seasonal_period is not None
-            else self.detected_period_
-        )
+        period = self.seasonal_period if self.seasonal_period is not None else self.detected_period_
 
         # Fit lag selector
         self.lag_selector = AutoLagSelector(
