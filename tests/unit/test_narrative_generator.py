@@ -18,6 +18,25 @@ def test_performance_summary_rejects_unknown_task_type(generator, bad):
         generator.generate_performance_summary(metrics, bad)
 
 
+def test_comparison_treats_unchanged_as_unchanged_and_lower_log_loss_as_improved(generator):
+    retraining = generator.generate_retraining_summary(
+        "drift", {"roc_auc": 0.80, "log_loss": 0.50}, {"roc_auc": 0.80, "log_loss": 0.40}, 12.0
+    )
+    assert "#### ✅ Improvements" in retraining
+    assert "log_loss" in retraining.split("#### ✅ Improvements")[1].split("####")[0]
+    assert "#### ➖ Unchanged" in retraining
+    assert "roc_auc" in retraining.split("#### ➖ Unchanged")[1].split("####")[0]
+    assert "#### ⚠️ Declines" not in retraining
+
+    summary = generator.generate_performance_summary(
+        metrics={"accuracy": 0.90, "log_loss": 0.40},
+        task_type="classification",
+        context={"baseline_metrics": {"accuracy": 0.90, "log_loss": 0.50}},
+    )
+    assert "**ACCURACY** remained unchanged" in summary
+    assert "**LOG_LOSS** improved" in summary
+
+
 def test_generator_initialization(generator):
     """Test generator initialization."""
     assert generator is not None
