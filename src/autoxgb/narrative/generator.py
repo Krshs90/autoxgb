@@ -237,9 +237,7 @@ class LLMNarrativeGenerator:
                     )
                     continue
 
-                is_improvement = (
-                    change < 0 if metric in LOWER_IS_BETTER_METRICS else change > 0
-                )
+                is_improvement = change < 0 if metric in LOWER_IS_BETTER_METRICS else change > 0
 
                 direction = "improved" if is_improvement else "declined"
                 emoji = "✅" if is_improvement else "⚠️"
@@ -394,9 +392,7 @@ class LLMNarrativeGenerator:
                     continue
 
                 # Determine if improvement
-                is_improvement = (
-                    change < 0 if metric in LOWER_IS_BETTER_METRICS else change > 0
-                )
+                is_improvement = change < 0 if metric in LOWER_IS_BETTER_METRICS else change > 0
 
                 if is_improvement:
                     improvements.append(item)
