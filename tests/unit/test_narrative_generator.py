@@ -11,6 +11,13 @@ def generator():
     return LLMNarrativeGenerator()
 
 
+@pytest.mark.parametrize("bad", ["clasification", "binary", "", None, 123])
+def test_performance_summary_rejects_unknown_task_type(generator, bad):
+    metrics = {"accuracy": 0.95, "precision": 0.9, "recall": 0.9, "f1_score": 0.9, "roc_auc": 0.97}
+    with pytest.raises(ValueError, match="task_type must be 'classification' or 'regression'"):
+        generator.generate_performance_summary(metrics, bad)
+
+
 def test_comparison_treats_unchanged_as_unchanged_and_lower_log_loss_as_improved(generator):
     retraining = generator.generate_retraining_summary(
         "drift", {"roc_auc": 0.80, "log_loss": 0.50}, {"roc_auc": 0.80, "log_loss": 0.40}, 12.0
